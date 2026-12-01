@@ -338,7 +338,7 @@
     if (!ok) return;
     const d = Object.fromEntries(new FormData(form));
     const body = `Name: ${d.name}\nCompany: ${d.company}\nEmail: ${d.email}\nInterest: ${d.interest}\n\n${d.message}`;
-    location.href = `mailto:info@phantomxllc.com?subject=${encodeURIComponent("Quote request: " + d.interest)}&body=${encodeURIComponent(body)}`;
+    location.href = `mailto:ar.phantomx@gmail.com?subject=${encodeURIComponent("Quote request: " + d.interest)}&body=${encodeURIComponent(body)}`;
     note.textContent = "Thank you! Your email app should open to send your request.";
   });
 
