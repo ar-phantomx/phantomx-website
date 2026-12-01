@@ -6,6 +6,7 @@
   <title>Phantom X | Premium Seafood Import &amp; Distribution</title>
   <meta name="description" content="Phantom X LLC imports and distributes premium seafood from the world's best fisheries to restaurants, retailers and wholesalers." />
   <meta name="theme-color" content="#061a2e" />
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("px-intro"))document.documentElement.classList.add("intro");}catch(e){}</script>
   <meta property="og:title" content="Phantom X | Premium Seafood Distribution" />
   <meta property="og:description" content="From the world's cleanest waters to your door, always cold-chain." />
   <meta property="og:url" content="https://phantomxllc.com" />
@@ -18,6 +19,15 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Opening animation: the line draws the Phantom X wordmark, then it settles into the menu bar -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-bg"></div>
+    <div class="intro-stage">
+      <div class="intro-logo"></div>
+      <p class="intro-tag">Premium Seafood · Import &amp; Distribution</p>
+    </div>
+    <span class="intro-skip">Skip intro</span>
+  </div>
   <a class="skip" href="#main">Skip to content</a>
 
   <!-- NAV -->
@@ -283,6 +293,7 @@
     </div>
   </footer>
 
+  <script src="js/intro.js"></script>
   <script src="assets/vendor/leaflet.js"></script>
   <script src="assets/vendor/topojson-client.min.js"></script>
   <script src="js/data.js"></script>
