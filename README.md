@@ -35,6 +35,12 @@ Remove the old Wix DNS records, then add:
 
 DNS changes can take up to 24–48 h. If the domain was bought through Wix, you can manage DNS in Wix → Domains even without Premium, or transfer the domain to another registrar.
 
+## Interactive features
+- **Night / day switch** (sun/moon button in the menu). Each visitor's choice is remembered.
+- **Opening section:** tap the boat to reel in a random product.
+- **The deep sea** (`js/deep.js`): below the opening section the page is open water that darkens with depth. The fishing line follows the visitor down with a depth gauge, and one creature per product swims in the background. Tap a fish to hook it and show that product. Everything comes from `js/data.js`, so new products automatically get a swimming creature.
+- All motion switches off for visitors who have "reduce motion" turned on in their device settings.
+
 ## Design notes
 - The design system came from the **ui-ux-pro-max** skill (installed in `.claude/skills/`). It uses a scroll-story layout, glass panels, Cormorant + Montserrat type, and deep-ocean navy with a brass-gold accent.
 - 21st.dev-style effects are rebuilt in plain JS/CSS: spotlight cards, a shimmer button, a marquee and animated route lines.

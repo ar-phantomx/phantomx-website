@@ -44,7 +44,7 @@
   const PALETTES = {
     night: { waves: ["rgba(18,64,106,.55)", "rgba(11,42,71,.85)", "rgba(7,28,51,.95)", "#061a2e"], foam: "rgba(233,241,247,.12)",
              glint: "230,201,133", fish: "rgba(230,201,133,.95)", splash: "rgba(233,241,247,.8)" },
-    day:   { waves: ["rgba(92,176,214,.55)", "rgba(43,134,179,.88)", "rgba(24,103,147,.96)", "#f8f5ee"], foam: "rgba(255,255,255,.55)",
+    day:   { waves: ["rgba(92,176,214,.55)", "rgba(43,134,179,.88)", "rgba(24,103,147,.96)", "#eaf2f6"], foam: "rgba(255,255,255,.55)",
              glint: "255,250,225", fish: "#0b2a47", splash: "rgba(255,255,255,.95)" }
   };
   const layers = [
@@ -243,6 +243,7 @@
     cod: `<path ${s} d="M12 55c18-22 54-30 88-22 14 4 24 12 32 22-8 10-18 18-32 22-34 8-70 0-88-22z"/><path ${s} d="M132 55l14-16v32z"/><path ${s} d="M56 34c4-8 16-12 24-8M84 33c4-6 12-8 18-4M60 77l8 10m24-12l4 10"/><path ${s} d="M24 62c2 6 0 12-4 14"/><circle cx="30" cy="50" r="3" fill="currentColor"/><path ${s} d="M40 55h80" stroke-dasharray="3 6" opacity=".5"/>`
   };
   const pinSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+  window.PX_ICONS = ICONS;
   const grid = $("#productGrid");
   grid.innerHTML = (window.PX_PRODUCTS || []).map(p => `
     <article class="card product reveal" data-cat="${p.category}">

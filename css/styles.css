@@ -416,3 +416,75 @@ body, .section, .marquee, .footer, .nav, .card, .step, .promise, .chip, .cc-dot 
 [data-theme="day"] .field input, [data-theme="day"] .field select, [data-theme="day"] .field textarea { background: #fff; }
 [data-theme="day"] .err { color: #b91c1c; }
 [data-theme="day"] .contact { background: radial-gradient(ellipse 70% 60% at 90% 100%, rgba(201,164,92,.14), transparent 60%), var(--abyss); }
+
+/* =====================================================================
+   v3: the deep sea (water by depth, swimming products, fishing hook)
+   ===================================================================== */
+/* sections become open water; the #water layer paints the sea behind them */
+.story, .serve, .products, .quality, .sourcing, .contact,
+[data-theme="day"] .products, [data-theme="day"] .contact { background: transparent; }
+.map-wrap { position: relative; z-index: 0; isolation: isolate; }   /* keep Leaflet's panes below the nav/hook */
+.cc-dot { box-shadow: none; }
+
+#water { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: linear-gradient(180deg, #0d3150 0%, #061a2e 55%, #04121f 100%); transition: background .6s; }
+.water-dark { position: absolute; inset: 0; background: #01060c; opacity: calc(var(--depth, 0) * .75); }
+.water-rays { position: absolute; inset: -10% -20% 30%; opacity: calc((1 - var(--depth, 0)) * .55); transform-origin: 50% 0;
+  background:
+    linear-gradient(100deg, transparent 18%, rgba(160,210,240,.10) 21%, transparent 25%),
+    linear-gradient(80deg, transparent 38%, rgba(160,210,240,.08) 42%, transparent 47%),
+    linear-gradient(95deg, transparent 58%, rgba(160,210,240,.09) 61%, transparent 64%),
+    linear-gradient(85deg, transparent 74%, rgba(160,210,240,.07) 78%, transparent 82%);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent);
+  animation: rays 14s ease-in-out infinite alternate; }
+@keyframes rays { from { transform: skewX(-4deg) translateX(-2%); } to { transform: skewX(4deg) translateX(2%); } }
+[data-theme="day"] #water { background: linear-gradient(180deg, #f1f8fb 0%, #ddeff6 55%, #cfe7f2 100%); }
+[data-theme="day"] .water-dark { background: #8fc3db; opacity: calc(var(--depth, 0) * .35); }
+[data-theme="day"] .water-rays { background:
+    linear-gradient(100deg, transparent 18%, rgba(255,255,255,.55) 21%, transparent 25%),
+    linear-gradient(80deg, transparent 38%, rgba(255,255,255,.45) 42%, transparent 47%),
+    linear-gradient(95deg, transparent 58%, rgba(255,255,255,.5) 61%, transparent 64%),
+    linear-gradient(85deg, transparent 74%, rgba(255,255,255,.4) 78%, transparent 82%); }
+/* day gold darkened so small gold text keeps 4.5:1 on the deepest day water */
+[data-theme="day"] { --gold: #6f5118; --gold-hi: #6a4c14; --line: rgba(111,81,24,.3); }
+
+/* swimming products */
+#deep { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; opacity: 0; }
+.px-fish { position: absolute; left: 0; top: 0; color: var(--gold-hi); opacity: .5; will-change: transform; }
+.px-fish svg { width: 100%; height: auto; overflow: visible; transition: transform .08s linear; }
+.px-fish.far { opacity: .26; filter: blur(.6px); }
+[data-theme="day"] .px-fish { color: #0b2a47; opacity: .32; }
+[data-theme="day"] .px-fish.far { opacity: .16; }
+.px-fish.hooked { opacity: 1 !important; filter: drop-shadow(0 0 12px rgba(230,201,133,.55)); }
+[data-theme="day"] .px-fish.hooked { filter: drop-shadow(0 6px 12px rgba(11,42,71,.3)); }
+.bubble { position: absolute; left: 0; top: 0; border-radius: 50%; border: 1px solid rgba(233,241,247,.55);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.5), transparent 60%); will-change: transform, opacity; }
+[data-theme="day"] .bubble { border-color: rgba(11,42,71,.35); }
+body.over-fish { cursor: pointer; }
+
+/* line + hook */
+#hookLayer { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; }
+#hookLayer > .px-fish { z-index: 1; }
+.hook-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fline { fill: none; stroke: rgba(232,220,192,.7); stroke-width: 1; }
+.hook-path { fill: none; stroke: var(--gold-hi); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sinker { fill: var(--gold); }
+[data-theme="day"] .fline { stroke: rgba(11,42,71,.55); }
+[data-theme="day"] .hook-path { stroke: #0b2a47; }
+[data-theme="day"] .sinker { fill: #0b2a47; }
+.depth-pill, .hook-hint { position: absolute; left: 0; top: 0; white-space: nowrap; border-radius: 999px; will-change: transform;
+  font: 600 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.depth-pill { padding: 6px 10px; color: var(--mist); background: rgba(3,17,31,.55); border: 1px solid var(--glass-border); backdrop-filter: blur(6px); font-variant-numeric: tabular-nums; }
+.hook-hint { padding: 8px 14px; color: var(--gold-hi); background: rgba(3,17,31,.7); border: 1px solid var(--line); backdrop-filter: blur(8px);
+  opacity: 0; transition: opacity .6s; }
+.hook-hint.show { opacity: 1; } .hook-hint.gone { opacity: 0; }
+[data-theme="day"] .depth-pill, [data-theme="day"] .hook-hint { background: rgba(255,255,255,.8); }
+@media (max-width: 700px) {
+  .depth-pill { display: none; } .hook-hint { font-size: 10px; }
+  .deep-toast { width: calc(100% - 32px); justify-content: space-between; }
+  .deep-toast b { white-space: nowrap; font-size: 20px; }
+}
+
+/* "You hooked" card */
+.deep-toast { position: fixed; z-index: 45; bottom: calc(22px + env(safe-area-inset-bottom)); }
+.deep-toast .dt-origin { display: block; font-size: 12px; color: var(--mist); margin-top: 2px; }
