@@ -8,9 +8,13 @@
 window.PX_HQ = { name: "Phantom X HQ, San Diego, CA", lat: 32.72, lng: -117.16 };
 
 // Products. category: "shellfish" | "finfish" | "specialty"
-// icon: shrimp | salmon | tuna | crab | lobster | scallop | octopus | cod
+// icon: shrimp | salmon | tuna | snapper | crab | lobster | scallop | octopus | cod
 // image (optional): path to a real photo, e.g. "assets/products/shrimp.webp"
 window.PX_PRODUCTS = [
+  { name: "Mexican Blue Shrimp",   category: "shellfish", icon: "shrimp",  origin: "Mexico",         formats: ["Head-On", "Headless Shell-On", "Peeled & Deveined"], tag: "From Mexico" },
+  { name: "Mexican Yellowfin Tuna", category: "finfish",  icon: "tuna",    origin: "Mexico",         formats: ["Loins", "Steaks", "Saku"],    tag: "From Mexico" },
+  { name: "Red Snapper",           category: "finfish",   icon: "snapper", origin: "Mexico · Chile", formats: ["Whole", "Fillets", "Portions"], tag: "New" },
+  { name: "Mexican Octopus",       category: "specialty", icon: "octopus", origin: "Mexico",         formats: ["Whole", "Tentacles", "Cooked"], tag: "From Mexico" },
   { name: "White Shrimp",      category: "shellfish", icon: "shrimp",  origin: "Ecuador · India",   formats: ["HOSO", "Peeled & Deveined", "IQF"], tag: "Best Seller" },
   { name: "Atlantic Salmon",   category: "finfish",   icon: "salmon",  origin: "Norway · Chile",    formats: ["Fillets", "Portions", "Whole"],      tag: "Premium" },
   { name: "Yellowfin Tuna",    category: "finfish",   icon: "tuna",    origin: "Indonesia · Vietnam", formats: ["Loins", "Steaks", "Saku"],         tag: "Sashimi Grade" },
@@ -24,7 +28,8 @@ window.PX_PRODUCTS = [
 // Import origins shown on the map
 window.PX_ORIGINS = [
   { country: "Ecuador",   lat: -2.19,  lng: -79.89, products: ["White Shrimp"] },
-  { country: "Chile",     lat: -41.47, lng: -72.94, products: ["Atlantic Salmon"] },
+  { country: "Mexico",    lat: 23.22,  lng: -106.42, products: ["Mexican Blue Shrimp", "Mexican Yellowfin Tuna", "Red Snapper", "Mexican Octopus"] },
+  { country: "Chile",     lat: -41.47, lng: -72.94, products: ["Atlantic Salmon", "Red Snapper"] },
   { country: "Peru",      lat: -5.08,  lng: -81.11, products: ["Sea Scallops"] },
   { country: "Norway",    lat: 62.47,  lng: 6.15,   products: ["Atlantic Salmon", "Atlantic Cod", "King Crab"] },
   { country: "Iceland",   lat: 64.15,  lng: -21.94, products: ["Atlantic Cod"] },

@@ -39,7 +39,7 @@
   /* ---------- Sea creatures (one per product we carry) ---------- */
   // Which way each drawing faces, and how it moves
   const KIND = {
-    salmon: { face: -1, move: "swim" }, tuna: { face: -1, move: "swim" }, cod: { face: -1, move: "swim" },
+    salmon: { face: -1, move: "swim" }, tuna: { face: -1, move: "swim" }, cod: { face: -1, move: "swim" }, snapper: { face: -1, move: "swim" },
     lobster: { face: -1, move: "swim" }, shrimp: { face: 1, move: "swim" },
     crab: { face: 0, move: "walk" }, scallop: { face: 0, move: "clap" }, octopus: { face: 0, move: "pulse" }
   };
@@ -237,7 +237,7 @@
   }
 
   // a school sized to the screen, one creature per product
-  const count = small() ? 5 : PRODUCTS.length;
+  const count = small() ? 5 : Math.min(PRODUCTS.length, 10);
   PRODUCTS.slice().sort(() => Math.random() - .5).slice(0, count).forEach(makeFish);
   requestAnimationFrame(frame);
 })();
