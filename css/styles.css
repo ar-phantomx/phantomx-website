@@ -272,7 +272,7 @@ em { font-style: italic; color: var(--gold-hi); font-weight: 500; }
 .theme-toggle .i-moon { opacity: 0; transform: rotate(-90deg) scale(.5); }
 [data-theme="day"] .theme-toggle .i-sun { opacity: 0; transform: rotate(90deg) scale(.5); }
 [data-theme="day"] .theme-toggle .i-moon { opacity: 1; transform: none; }
-@media (max-width: 1140px) { .theme-toggle { margin-left: auto; } .burger { margin-left: 4px; } }
+@media (max-width: 1140px) { .theme-toggle { margin-left: auto; } .theme-toggle:not([hidden]) ~ .burger { margin-left: 4px; } }
 
 /* Interactive boat */
 .hero-content { pointer-events: none; }
@@ -488,3 +488,12 @@ body.over-fish { cursor: pointer; }
 /* "You hooked" card */
 .deep-toast { position: fixed; z-index: 45; bottom: calc(22px + env(safe-area-inset-bottom)); }
 .deep-toast .dt-origin { display: block; font-size: 12px; color: var(--mist); margin-top: 2px; }
+
+/* ===================== v4: brand logo ===================== */
+.theme-toggle[hidden] { display: none; }
+.brand .logo { height: 46px; width: auto; display: block; }
+.brand .logo-dark { display: none; }
+[data-theme="day"] .brand .logo-light { display: none; }
+[data-theme="day"] .brand .logo-dark { display: block; }
+.brand-foot .logo { height: 46px; }
+@media (max-width: 700px) { .brand .logo { height: 34px; } }

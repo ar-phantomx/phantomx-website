@@ -14,7 +14,7 @@ Static website for Phantom X, a premium seafood import & distribution company. I
 
 ## Editing content
 - **Products / countries:** edit `js/data.js`. To use a real photo instead of the line-art icon, add the image to `assets/products/` and set `image: "assets/products/shrimp.webp"`.
-- **Email, phone, address:** search `index.html` for `info@phantomxllc.com`, `+1 (000) 000-0000` and `Miami, Florida`. The form emails `info@phantomxllc.com`; that address is also set in `js/main.js`.
+- **Email, phone, address:** search `index.html` for `info@phantomxllc.com`, `+1 (000) 000-0000` and `San Diego, California`. The form emails `info@phantomxllc.com`; that address is also set in `js/main.js`.
 - **Stats** (12 countries, 40+ products…): the `data-count` values in `index.html`.
 
 ## Deploy on GitHub Pages

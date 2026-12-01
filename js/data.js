@@ -5,7 +5,7 @@
    ===================================================================== */
 
 // Your headquarters / warehouse (where the routes on the map end)
-window.PX_HQ = { name: "Phantom X HQ, Miami, FL", lat: 25.76, lng: -80.19 };
+window.PX_HQ = { name: "Phantom X HQ, San Diego, CA", lat: 32.72, lng: -117.16 };
 
 // Products. category: "shellfish" | "finfish" | "specialty"
 // icon: shrimp | salmon | tuna | crab | lobster | scallop | octopus | cod
@@ -41,9 +41,5 @@ window.PX_ORIGINS = [
 // IMPORTANT: only list certifications that you or your suppliers actually hold.
 // These are common seafood standards, included as placeholders to confirm or remove.
 window.PX_CERTS = [
-  "HACCP",
-  "FDA Registered",
-  "BAP Certified Suppliers",
-  "MSC Certified Sources",
-  "ASC Certified Farms"
+  // Add real certifications to show this row, e.g. "HACCP", "FDA Registered", "BAP", "MSC", "ASC"
 ];
