@@ -21,43 +21,135 @@
   const secObs = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) $$("a", links).forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
   }), { rootMargin: "-45% 0px -50% 0px" });
-  ["story", "products", "sourcing", "contact"].forEach(id => secObs.observe(document.getElementById(id)));
+  ["story", "products", "quality", "sourcing", "contact"].forEach(id => secObs.observe(document.getElementById(id)));
 
-  /* ---------- Animated sea + boat ---------- */
-  const canvas = $("#sea"), ctx = canvas.getContext("2d"), boat = $("#boat"), line = $("#line");
+  /* ---------- Theme (night / day) ---------- */
+  const root = document.documentElement, toggle = $("#themeToggle");
+  const isDay = () => root.dataset.theme === "day";
+  const themeListeners = [];
+  function setTheme(day, save) {
+    if (day) root.dataset.theme = "day"; else delete root.dataset.theme;
+    toggle.setAttribute("aria-pressed", day);
+    toggle.setAttribute("aria-label", day ? "Switch to night sea" : "Switch to daytime sea");
+    $('meta[name="theme-color"]').setAttribute("content", day ? "#8ecbea" : "#061a2e");
+    if (save) try { localStorage.setItem("px-theme", day ? "day" : "night"); } catch (e) {}
+    themeListeners.forEach(fn => fn(day));
+  }
+  toggle.addEventListener("click", () => setTheme(!isDay(), true));
+  setTheme(isDay(), false);
+
+  /* ---------- Animated sea, sky life, boat ---------- */
+  const canvas = $("#sea"), ctx = canvas.getContext("2d"), boat = $("#boat"), line = $("#line"), catchG = $("#catch");
   let W, H, dpr, t = 0, mouseX = 0.5, heroVisible = true;
+  const PALETTES = {
+    night: { waves: ["rgba(18,64,106,.55)", "rgba(11,42,71,.85)", "rgba(7,28,51,.95)", "#061a2e"], foam: "rgba(233,241,247,.12)",
+             glint: "230,201,133", fish: "rgba(230,201,133,.95)", splash: "rgba(233,241,247,.8)" },
+    day:   { waves: ["rgba(92,176,214,.55)", "rgba(43,134,179,.88)", "rgba(24,103,147,.96)", "#f8f5ee"], foam: "rgba(255,255,255,.55)",
+             glint: "255,250,225", fish: "#0b2a47", splash: "rgba(255,255,255,.95)" }
+  };
   const layers = [
-    { y: .70, amp: 12, len: 380, speed: .5, color: "rgba(18,64,106,.55)" },
-    { y: .76, amp: 14, len: 300, speed: .7, color: "rgba(11,42,71,.85)" },
-    { y: .84, amp: 18, len: 240, speed: .95, color: "rgba(7,28,51,.95)" },
-    { y: .92, amp: 14, len: 200, speed: 1.2, color: "#061a2e" }
+    { y: .70, amp: 12, len: 380, speed: .5 },
+    { y: .76, amp: 14, len: 300, speed: .7 },
+    { y: .84, amp: 18, len: 240, speed: .95 },
+    { y: .92, amp: 14, len: 200, speed: 1.2 }
   ];
   const BOAT_LAYER = 1;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let stars = [], clouds = [], gulls = [], skyBand = [0, 0];
+  function seedSky() {
+    stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: rand(0, W), y: rand(0, H * .62), r: rand(.4, 1.5), p: rand(0, 6.28), s: rand(.6, 2) }));
+    // on phones the headline fills the sky, so keep clouds & gulls in the gap just above the water
+    const small = innerWidth <= 700;
+    skyBand = small ? [H * .6, H * .66] : [H * .12, H * .45];
+    clouds = small ? [] : Array.from({ length: 4 }, () => ({ x: rand(0, W), y: rand(H * .1, H * .38), w: rand(110, 220), v: rand(4, 10) }));
+    gulls = Array.from({ length: small ? 2 : 4 }, () => ({ x: rand(0, W), y: rand(...skyBand), s: rand(.6, 1.1), v: rand(18, 34), p: rand(0, 6.28) }));
+  }
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seedSky();
   }
   const waveY = (L, x) => H * L.y + Math.sin(x / L.len * Math.PI * 2 + t * L.speed) * L.amp + Math.sin(x / (L.len * .43) + t * L.speed * 1.6) * L.amp * .35;
-  function draw() {
+
+  // jumping fish + splashes
+  const fishes = [], drops = [];
+  let nextJump = 1.5;
+  function spawnFish() {
+    const dir = Math.random() < .5 ? 1 : -1;
+    const x0 = innerWidth > 900 ? rand(W * .56, W * .97) : rand(W * .05, W * .95); // keep clear of the headline on desktop
+    fishes.push({ x0, dx: dir * rand(70, 140), h: rand(55, 110), dur: rand(1, 1.4), t0: t, size: rand(.8, 1.25), splashed: false });
+    splash(x0, waveY(layers[0], x0));
+  }
+  function splash(x, y) {
+    for (let i = 0; i < 10; i++) drops.push({ x, y, vx: rand(-60, 60), vy: rand(-140, -60), life: rand(.5, .9), age: 0 });
+  }
+  function drawFish(x, y, ang, size, color, flip) {
+    ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.rotate(ang); ctx.scale(size, size);
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.ellipse(0, 0, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(-24, -8); ctx.lineTo(-21, 0); ctx.lineTo(-24, 8); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-2, -5); ctx.lineTo(4, -11); ctx.lineTo(7, -5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawGull(g) {
+    const flap = Math.sin(t * 6 + g.p) * 5 * g.s;
+    ctx.beginPath(); ctx.moveTo(g.x - 12 * g.s, g.y - flap); ctx.quadraticCurveTo(g.x - 5 * g.s, g.y - 7 * g.s, g.x, g.y);
+    ctx.quadraticCurveTo(g.x + 5 * g.s, g.y - 7 * g.s, g.x + 12 * g.s, g.y - flap);
+    ctx.strokeStyle = "rgba(11,42,71,.7)"; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.stroke();
+  }
+  function drawCloud(c) {
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, c.w * .5, c.w * .14, 0, 0, Math.PI * 2);
+    ctx.ellipse(c.x - c.w * .18, c.y - c.w * .08, c.w * .2, c.w * .13, 0, 0, Math.PI * 2);
+    ctx.ellipse(c.x + c.w * .1, c.y - c.w * .12, c.w * .24, c.w * .16, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  let lastNow = performance.now();
+  function draw(dt) {
+    const day = isDay(), P = day ? PALETTES.day : PALETTES.night;
     ctx.clearRect(0, 0, W, H);
-    // moon reflection
-    const rx = W * .82;
+    if (day) {
+      clouds.forEach(c => { c.x += c.v * dt; if (c.x - c.w > W) c.x = -c.w; drawCloud(c); });
+      gulls.forEach(g => { g.x += g.v * dt; g.y += Math.sin(t + g.p) * .15; if (g.x > W + 30) { g.x = -30; g.y = rand(...skyBand); } drawGull(g); });
+    } else {
+      stars.forEach(s => { ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * s.s + s.p)); ctx.fillStyle = "#fff8e6";
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); });
+      ctx.globalAlpha = 1;
+    }
+    // sun / moon glint on the water
+    const rx = W * (innerWidth <= 700 ? .16 : .82);
     for (let i = 0; i < 14; i++) {
       const y = H * .72 + i * 9, w = 60 - i * 3 + Math.sin(t * 2 + i) * 10;
-      ctx.fillStyle = `rgba(230,201,133,${.22 - i * .014})`;
+      ctx.fillStyle = `rgba(${P.glint},${(day ? .5 : .22) - i * (day ? .03 : .014)})`;
       ctx.fillRect(rx - w / 2 + Math.sin(t + i) * 6, y, w, 2);
     }
-    layers.forEach((L, i) => {
+    // back wave first, then fish (they leap out of the back water), then front waves
+    const drawLayer = (L, i) => {
       ctx.beginPath(); ctx.moveTo(0, H);
       for (let x = 0; x <= W + 10; x += 10) ctx.lineTo(x, waveY(L, x));
-      ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = L.color; ctx.fill();
-      if (i === 0) { // foam highlight
-        ctx.beginPath();
-        for (let x = 0; x <= W + 10; x += 10) ctx.lineTo(x, waveY(L, x));
-        ctx.strokeStyle = "rgba(233,241,247,.12)"; ctx.lineWidth = 1.2; ctx.stroke();
-      }
-    });
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = P.waves[i]; ctx.fill();
+      if (i === 0) { ctx.beginPath(); for (let x = 0; x <= W + 10; x += 10) ctx.lineTo(x, waveY(L, x)); ctx.strokeStyle = P.foam; ctx.lineWidth = 1.2; ctx.stroke(); }
+    };
+    drawLayer(layers[0], 0);
+    if (!reduce && t > nextJump) { spawnFish(); nextJump = t + rand(2.2, 4.5); }
+    for (let i = fishes.length - 1; i >= 0; i--) {
+      const f = fishes[i], p = (t - f.t0) / f.dur;
+      if (p >= 1) { if (!f.splashed) splash(f.x0 + f.dx, waveY(layers[0], f.x0 + f.dx)); fishes.splice(i, 1); continue; }
+      const x = f.x0 + f.dx * p, base = waveY(layers[0], x), y = base - f.h * 4 * p * (1 - p);
+      const vy = -f.h * 4 * (1 - 2 * p) / f.dur, ang = Math.atan2(vy, Math.abs(f.dx) / f.dur);
+      drawFish(x, y, ang, f.size, P.fish, f.dx < 0);
+    }
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i]; d.age += dt; if (d.age > d.life) { drops.splice(i, 1); continue; }
+      d.vy += 380 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+      ctx.fillStyle = P.splash; ctx.globalAlpha = 1 - d.age / d.life;
+      ctx.beginPath(); ctx.arc(d.x, d.y, 1.6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    for (let i = 1; i < layers.length; i++) drawLayer(layers[i], i);
+
     // boat rides the 2nd wave
     if (boat) {
       const r = boat.getBoundingClientRect(), hr = canvas.getBoundingClientRect();
@@ -67,13 +159,56 @@
       const bob = (y1 + y2) / 2 - H * L.y;
       const drift = (mouseX - .5) * 30;
       boat.style.transform = `translate(${drift}px, ${bob}px) rotate(${angle}deg)`;
-      const sway = Math.sin(t * 1.3) * 10 + (mouseX - .5) * 20;
-      line.setAttribute("d", `M290 90 Q ${300 + sway} 150 ${300 + sway * .6} 210`);
+      const sway = (Math.sin(t * 1.3) * 10 + (mouseX - .5) * 20) * (reel.active ? .3 : 1);
+      const endX = 300 + sway * .6, endY = lineEnd();
+      line.setAttribute("d", `M290 90 Q ${300 + sway} ${(90 + endY) / 2 + 15} ${endX} ${endY}`);
+      catchG.setAttribute("transform", `translate(${endX} ${endY}) rotate(${Math.sin(t * 5) * 12})`);
     }
   }
-  function loop() { if (heroVisible) { t += 0.016; draw(); } requestAnimationFrame(loop); }
+
+  /* ---------- Go fishing: click/tap/Enter on the boat ---------- */
+  const reel = { active: false, start: 0 };
+  const lineEnd = () => {
+    if (!reel.active) return 210;
+    const e = t - reel.start;
+    if (e < .4) return 210 + Math.sin(e / .4 * Math.PI) * 14;          // tug
+    if (e < 1.6) return 210 - (e - .4) / 1.2 * 95;                      // reel in
+    if (e < 4.2) return 115;                                            // show catch
+    if (e < 5) return 115 + (e - 4.2) / .8 * 95;                        // drop back
+    reel.active = false; catchG.setAttribute("opacity", 0); return 210;
+  };
+  const toast = $("#catchToast"), hint = $("#fishHint");
+  let toastTimer;
+  function goFishing() {
+    if (reel.active) return;
+    hint.classList.add("gone");
+    reel.active = true; reel.start = t;
+    const list = window.PX_PRODUCTS || [], p = list[Math.floor(Math.random() * list.length)];
+    setTimeout(() => { catchG.setAttribute("opacity", 1); }, 500);
+    setTimeout(() => {
+      if (!p) return;
+      toast.innerHTML = `<div><small>Fresh catch</small><b>${p.name}</b></div><a href="#products" data-cat="${p.category}">View product →</a>`;
+      toast.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 4200);
+      if (reduce) { catchG.setAttribute("opacity", 1); draw(0); }
+    }, 1500);
+    setTimeout(() => catchG.setAttribute("opacity", 0), 4300);
+  }
+  boat.addEventListener("click", goFishing);
+  boat.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goFishing(); } });
+  toast.addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a) return;
+    const chip = $(`.chip[data-filter="${a.dataset.cat}"]`); if (chip) chip.click();
+  });
+
+  function loop(now) {
+    const dt = Math.min((now - lastNow) / 1000, .05); lastNow = now;
+    if (heroVisible) { t += dt; draw(dt); }
+    requestAnimationFrame(loop);
+  }
   resize(); addEventListener("resize", resize);
-  if (reduce) draw(); else requestAnimationFrame(loop);
+  themeListeners.push(() => { if (reduce || !heroVisible) draw(0); });
+  if (reduce) draw(0); else requestAnimationFrame(loop);
   addEventListener("pointermove", e => { mouseX = e.clientX / innerWidth; }, { passive: true });
   new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe($(".hero"));
 
@@ -130,19 +265,34 @@
     $$(".product").forEach(p => p.classList.toggle("hide", f !== "all" && p.dataset.cat !== f));
   }));
 
+  /* ---------- Certifications ---------- */
+  const certs = window.PX_CERTS || [], certList = $("#certList");
+  if (certs.length) certList.innerHTML = certs.map(c => `<li>${c}</li>`).join(""); else $(".certs").remove();
+
   /* ---------- Sourcing map ---------- */
   const list = $("#originList"), origins = window.PX_ORIGINS || [], HQ = window.PX_HQ;
   list.innerHTML = origins.map((o, i) => `<li><button type="button" data-i="${i}"><strong>${o.country}</strong><span>${o.products.join(", ")}</span></button></li>`).join("");
   if (window.L) {
     const map = L.map("map", { scrollWheelZoom: false, zoomControl: true, minZoom: 2, maxZoom: 6, maxBounds: [[-75, -200], [85, 200]], attributionControl: true }).setView([20, -30], 2);
     // Brand-styled world drawn from local data (no external tile server needed)
+    const MAP_STYLE = {
+      night: { land: { color: "#2a5a85", fillColor: "#0f3354" }, grid: "#12406a", route: "#c9a45c" },
+      day:   { land: { color: "#c9b68f", fillColor: "#f4eedf" }, grid: "#9cc3d9", route: "#9a7228" }
+    };
+    const ms = () => isDay() ? MAP_STYLE.day : MAP_STYLE.night;
+    let landLayer; const gridLines = [], routeLines = [];
     fetch("assets/land-110m.json").then(r => r.json()).then(topo => {
       const land = topojson.feature(topo, topo.objects.land);
-      L.geoJSON(land, { interactive: false, style: { color: "#2a5a85", weight: .8, fillColor: "#0f3354", fillOpacity: 1 } }).addTo(map).bringToBack();
+      landLayer = L.geoJSON(land, { interactive: false, style: { ...ms().land, weight: .8, fillOpacity: 1 } }).addTo(map).bringToBack();
     }).catch(() => {});
-    // lat/lng graticule for a nautical-chart feel
-    for (let lat = -60; lat <= 60; lat += 20) L.polyline([[lat, -180], [lat, 180]], { color: "#12406a", weight: .5, opacity: .3, interactive: false }).addTo(map);
-    for (let lng = -180; lng <= 180; lng += 30) L.polyline([[-85, lng], [85, lng]], { color: "#12406a", weight: .5, opacity: .3, interactive: false }).addTo(map);
+    for (let lat = -60; lat <= 60; lat += 20) gridLines.push(L.polyline([[lat, -180], [lat, 180]], { color: ms().grid, weight: .5, opacity: .3, interactive: false }).addTo(map));
+    for (let lng = -180; lng <= 180; lng += 30) gridLines.push(L.polyline([[-85, lng], [85, lng]], { color: ms().grid, weight: .5, opacity: .3, interactive: false }).addTo(map));
+    themeListeners.push(() => {
+      const m = ms();
+      if (landLayer) landLayer.setStyle(m.land);
+      gridLines.forEach(l => l.setStyle({ color: m.grid, opacity: isDay() ? .5 : .3 }));
+      routeLines.forEach(l => l.setStyle({ color: m.route, opacity: isDay() ? .8 : .55 }));
+    });
     map.attributionControl.addAttribution("Map data: Natural Earth");
     const icon = cls => L.divIcon({ className: "", html: `<div class="pin ${cls}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
     // curved route from origin to HQ
@@ -155,7 +305,7 @@
       return pts;
     };
     const markers = origins.map(o => {
-      L.polyline(arc([o.lat, o.lng], [HQ.lat, HQ.lng]), { color: "#c9a45c", weight: 1.4, opacity: .55, className: "route", interactive: false }).addTo(map);
+      routeLines.push(L.polyline(arc([o.lat, o.lng], [HQ.lat, HQ.lng]), { color: ms().route, weight: 1.4, opacity: isDay() ? .8 : .55, className: "route", interactive: false }).addTo(map));
       return L.marker([o.lat, o.lng], { icon: icon(""), title: o.country, keyboard: true })
         .bindPopup(`<h4>${o.country}</h4><p>${o.products.join(" · ")}</p>`).addTo(map);
     });

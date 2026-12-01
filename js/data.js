@@ -36,3 +36,14 @@ window.PX_ORIGINS = [
   { country: "Canada",    lat: 44.65,  lng: -63.57, products: ["Lobster Tails", "Sea Scallops"] },
   { country: "Alaska, USA", lat: 53.89, lng: -166.54, products: ["King Crab"] }
 ];
+
+// Certifications shown in the "Quality & Cold Chain" section.
+// IMPORTANT: only list certifications that you or your suppliers actually hold.
+// These are common seafood standards, included as placeholders to confirm or remove.
+window.PX_CERTS = [
+  "HACCP",
+  "FDA Registered",
+  "BAP Certified Suppliers",
+  "MSC Certified Sources",
+  "ASC Certified Farms"
+];
